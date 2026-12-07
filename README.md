@@ -46,7 +46,7 @@ model from Step 1. Each step ends with a commit and a git tag (`step1`, `step2`,
 | Step | Content | Location |
 |------|---------|----------|
 | 1 | Dynamics model, simulator, model verification | `src/model/`, `src/sim/`, `tests/test_model.py`, `scripts/check_model.py` |
-| 2 | Computed-torque and Slotine–Li adaptive control | `src/controllers/` |
+| 2 | Trajectories, computed-torque and Slotine–Li adaptive control | `src/sim/trajectories.py`, `src/controllers/`, `tests/test_controllers.py`, `scripts/demo_step2.py` |
 | 3 | Residual-dynamics network (data, training) | `src/learning/` |
 | 4 | Mathematical analysis | report (no code) |
 | 5 | Experiments S1–S5 | `experiments/`, `scripts/` |
@@ -66,8 +66,11 @@ pip install -r requirements.txt
 ```
 
 ## How to run
-- Model verification (195 checks, about 2 s): `python -m pytest -q tests`
-- Model summary and Step 1 figures (saved to `results/figures/`): `python scripts/check_model.py`
+- All checks (model and controllers, about 15 s): `python -m pytest -q tests`
+- Model numbers and Step 1 figures: `python scripts/check_model.py`
+- CTC vs adaptive vs oracle on one trajectory, m_p = 2 kg: `python scripts/demo_step2.py`
+
+Figures are written to `results/figures/`.
 
 TODO (added as later steps are implemented):
 - Generate training data: `python scripts/...`

@@ -1,67 +1,58 @@
-"""Robot parameters: elbow RRR manipulator with PUMA 560 inertial data.
+"""Parameters of the elbow arm, taken from the first three joints of the PUMA 560.
 
-Sources
--------
-Armstrong, Khatib & Burdick (1986), ICRA; Corke & Armstrong-Helouvry (1994, 1995);
-Robotics Toolbox for Python, model DH.Puma560. Mapping to our simplified elbow
-geometry is documented in docs/model_derivation.pdf (Sec. 3).
+Masses, CoM offsets, inertias, rotor inertia, gear ratios and friction come from
+Corke's DH.Puma560 model (Robotics Toolbox), which is based on the measurements of
+Armstrong, Khatib & Burdick (ICRA 1986). How they map onto our simplified geometry
+is worked out in docs/model_derivation.pdf, section 3.
 """
 from dataclasses import dataclass, field, replace
 
 import numpy as np
 
+GEAR = np.array([62.6111, 107.815, 53.7063])        # |G| per joint
 
-def _arr(*v):
-    return field(default_factory=lambda: np.array(v, dtype=float))
+
+def vec(*values):
+    return field(default_factory=lambda: np.array(values, dtype=float))
 
 
 @dataclass
 class RobotParams:
-    # geometry [m]
-    a2: float = 0.4318          # upper arm length
-    a3: float = 0.4318          # forearm length (PUMA d4)
-    lc2: float = 0.068          # shoulder -> CoM of link 2
-    lc3: float = 0.070          # elbow -> CoM of link 3
-    d1: float = 0.672           # base height, visualisation only (no effect on dynamics)
+    # lengths in m
+    a2: float = 0.4318
+    a3: float = 0.4318          # PUMA d4, elbow to wrist centre
+    lc2: float = 0.068          # shoulder to CoM of link 2
+    lc3: float = 0.070          # elbow to CoM of link 3
+    d1: float = 0.672           # base height, only used for drawing
 
-    # masses [kg]
     m2: float = 17.4
     m3: float = 4.8
 
-    # inertia about CoM [kg m^2]; x = along link, y = perpendicular in vertical plane,
-    # z = joint axis
+    # inertia about the CoM in kg m^2, axes (along link, normal in the vertical plane, joint axis)
     I1: float = 0.35
-    I2: np.ndarray = _arr(0.13, 0.524, 0.539)
-    I3: np.ndarray = _arr(0.0125, 0.066, 0.086)
+    I2: np.ndarray = vec(0.13, 0.524, 0.539)
+    I3: np.ndarray = vec(0.0125, 0.066, 0.086)
 
-    # reflected rotor inertia J_m * G^2 [kg m^2]
-    Jr: np.ndarray = _arr(200e-6 * 62.6111**2, 200e-6 * 107.815**2, 200e-6 * 53.7063**2)
+    # motor-side values moved to the joint side: J G^2, B G^2, |Tc| |G|
+    Jr: np.ndarray = vec(*(200e-6 * GEAR**2))
+    B: np.ndarray = vec(*(np.array([1.48e-3, 0.817e-3, 1.38e-3]) * GEAR**2))
+    Fc: np.ndarray = vec(*(np.array([0.415, 0.0985, 0.1185]) * GEAR))  # mean of the two directions
+    kappa_c: float = 1.0        # scales Coulomb friction per experiment
+    eps: float = 0.05           # rad/s, width of the tanh used instead of sign()
 
-    # joint-side friction
-    B: np.ndarray = _arr(1.48e-3 * 62.6111**2, 0.817e-3 * 107.815**2, 1.38e-3 * 53.7063**2)
-    Fc: np.ndarray = _arr(0.5 * (0.395 + 0.435) * 62.6111,
-                          0.5 * (0.126 + 0.071) * 107.815,
-                          0.5 * (0.132 + 0.105) * 53.7063)
-    kappa_c: float = 1.0        # Coulomb scale factor (experiment parameter)
-    eps: float = 0.05           # tanh smoothing of sign(dq) [rad/s]
+    mp: float = 0.0             # payload in kg, unknown to the controllers
 
-    # payload [kg] (unknown to the controller)
-    mp: float = 0.0
-
-    # gravity and actuator limits
     g: float = 9.81
-    tau_max: np.ndarray = _arr(80.0, 150.0, 60.0)
+    tau_max: np.ndarray = vec(80.0, 150.0, 60.0)
+    # joint limits; with our convention q3 = 0 means the forearm is straight
+    q_min: np.ndarray = vec(*np.deg2rad([-160.0, -45.0, -135.0]))
+    q_max: np.ndarray = vec(*np.deg2rad([160.0, 225.0, 135.0]))
 
-    # joint limits [rad] (our convention: q3 = 0 -> forearm straight)
-    q_min: np.ndarray = _arr(np.deg2rad(-160), np.deg2rad(-45), np.deg2rad(-135))
-    q_max: np.ndarray = _arr(np.deg2rad(160), np.deg2rad(225), np.deg2rad(135))
-
-    def with_(self, **kw) -> "RobotParams":
-        """Copy with some fields changed, e.g. p.with_(mp=2.0)."""
-        return replace(self, **kw)
+    def with_(self, **changes):
+        return replace(self, **changes)
 
 
-def nominal_params(p: RobotParams | None = None) -> RobotParams:
-    """Model known to the controller: no payload, no friction."""
+def nominal_params(p=None):
+    """What the controllers know: no payload and no friction."""
     p = p or RobotParams()
     return p.with_(mp=0.0, B=np.zeros(3), kappa_c=0.0)
