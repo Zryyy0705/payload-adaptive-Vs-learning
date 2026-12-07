@@ -39,6 +39,18 @@ payload-adaptive-Vs-learning/
 └── docs/              # derivations, notes
 ```
 
+## Project steps and where they live
+The code is organised by function, not by step, because later steps import the
+model from Step 1. Each step ends with a commit and a git tag (`step1`, `step2`, ...).
+
+| Step | Content | Location |
+|------|---------|----------|
+| 1 | Dynamics model, simulator, model verification | `src/model/`, `src/sim/`, `tests/test_model.py`, `scripts/check_model.py` |
+| 2 | Computed-torque and Slotine–Li adaptive control | `src/controllers/` |
+| 3 | Residual-dynamics network (data, training) | `src/learning/` |
+| 4 | Mathematical analysis | report (no code) |
+| 5 | Experiments S1–S5 | `experiments/`, `scripts/` |
+
 ## Environment setup
 Tested with Python 3.10–3.12 on Windows/Linux/macOS. No ROS required.
 
