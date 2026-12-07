@@ -1,0 +1,8 @@
+numpy==1.26.4
+scipy==1.13.1
+sympy==1.13.3
+matplotlib==3.9.2
+torch==2.4.1
+pyyaml==6.0.2
+tqdm==4.66.5
+pytest==8.3.3

@@ -1,0 +1,93 @@
+# Payload-Adaptive vs Learning
+
+**EL4033 Robotics (2026-2027/I), Institut Teknologi Bandung, Group <N>**
+
+Trajectory tracking of a 3-DOF elbow manipulator (PUMA 560 parameters) carrying an
+**unknown payload**, comparing a classical approach (computed-torque and Slotine–Li
+adaptive control) with a deep-learning approach (computed torque + learned residual
+dynamics).
+
+> Status: work in progress. Sections marked TODO will be completed as the project develops.
+
+## Problem summary
+- Robot: elbow RRR (base yaw, shoulder, elbow), inertial parameters from PUMA 560
+  [Armstrong et al. 1986; Corke & Armstrong-Hélouvry 1995].
+- Unknown: payload mass `m_p` at the end-effector (train 0–2.5 kg, extrapolation 2.5–4 kg)
+  and viscous friction; Coulomb friction is left unmodelled.
+- Methods:
+  1. Computed-torque control (CTC) with nominal model (baseline)
+  2. Slotine–Li adaptive control, estimating `θ = [m_p, B1, B2, B3]`
+  3. CTC + residual MLP learning `Δτ = τ − τ_nominal`
+- Full model derivation: [`docs/model_derivation.pdf`](docs/model_derivation.pdf)
+
+## Repository structure
+```
+payload-adaptive-Vs-learning/
+├── src/
+│   ├── model/         # robot parameters, M(q), C(q,dq), g(q), regressor Y
+│   ├── sim/           # integrator, trajectories, torque saturation
+│   ├── controllers/   # CTC, Slotine–Li adaptive, residual-NN controller
+│   └── learning/      # dataset generation, MLP, training
+├── experiments/
+│   └── configs/       # YAML configs for scenarios S1–S5
+├── scripts/           # entry points (run experiments, make figures)
+├── tests/             # model verification (V1–V8 in docs)
+├── results/
+│   ├── figures/       # generated plots
+│   └── data/          # generated data (git-ignored)
+├── notebooks/         # exploration only
+└── docs/              # derivations, notes
+```
+
+## Environment setup
+Tested with Python 3.10–3.12 on Windows/Linux/macOS. No ROS required.
+
+```bash
+git clone https://github.com/Zryyy0705/payload-adaptive-Vs-learning.git
+cd payload-adaptive-Vs-learning
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# Linux/macOS:
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## How to run
+- Model verification (195 checks, about 2 s): `python -m pytest -q tests`
+- Model summary and Step 1 figures (saved to `results/figures/`): `python scripts/check_model.py`
+
+TODO (added as later steps are implemented):
+- Generate training data: `python scripts/...`
+- Train residual network: `python scripts/...`
+- Run all experiments (S1–S5, 10 seeds): `python scripts/...`
+- Reproduce report figures: `python scripts/...`
+
+## Experiments
+| ID | Scenario |
+|----|----------|
+| S1 | Payload within training range |
+| S2 | Payload outside training range (extrapolation) |
+| S3 | Payload change during motion |
+| S4 | Sensor noise |
+| S5 | Unseen trajectory shape |
+
+Metrics: RMS / max tracking error (mean ± std over seeds), control effort,
+computation time per step, data requirement.
+
+## Results
+TODO
+
+## Team
+| Name | NIM | Main responsibility |
+|------|-----|---------------------|
+| TODO | TODO | TODO |
+
+## References
+1. M. W. Spong, S. Hutchinson, M. Vidyasagar, *Robot Modeling and Control*, 2nd ed.
+2. B. Armstrong, O. Khatib, J. Burdick, "The explicit dynamic model and inertial parameters of the PUMA 560 arm," ICRA 1986.
+3. P. I. Corke, B. Armstrong-Hélouvry, "A meta-study of PUMA 560 dynamics," *Robotica*, 1995.
+4. J.-J. E. Slotine, W. Li, "On the adaptive control of robot manipulators," IJRR, 1987.
+
+## Use of generative AI
+TODO (tools, purpose, and parts of the work; required by the course).
