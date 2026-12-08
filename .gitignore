@@ -18,3 +18,11 @@ results/data/*
 Thumbs.db
 .vscode/
 .idea/
+
+# LaTeX build files
+docs/**/*.aux
+docs/**/*.fdb_latexmk
+docs/**/*.fls
+docs/**/*.log
+docs/**/*.out
+docs/**/*.toc

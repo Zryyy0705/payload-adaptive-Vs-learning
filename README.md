@@ -53,7 +53,7 @@ model from Step 1. Each step ends with a commit and a git tag (`step1`, `step2`,
 | 1 | Dynamics model, simulator, model verification | `src/model/`, `src/sim/`, `tests/test_model.py`, `scripts/check_model.py` |
 | 2 | Trajectories, computed-torque and Slotine–Li adaptive control | `src/sim/trajectories.py`, `src/controllers/`, `tests/test_controllers.py`, `scripts/demo_step2.py` |
 | 3 | Residual-dynamics network (data, training, controller) | `src/learning/`, `src/controllers/residual.py`, `tests/test_learning.py`, `scripts/generate_data.py`, `scripts/train_residual.py`, `scripts/demo_step3.py` |
-| 4 | Mathematical analysis | report (no code) |
+| 4 | Stability analysis (Lyapunov, ultimate bounds) and its numerical check | `docs/analysis/stability_analysis.tex` (+ PDF), `scripts/check_stability.py` |
 | 5 | Experiments S1–S5, figures and tables | `experiments/scenarios.py`, `scripts/run_experiments.py`, `scripts/make_figures.py` |
 
 ## Environment setup
@@ -86,6 +86,8 @@ Figures are written to `results/figures/`.
 - Experiments S1–S5, six controllers, 10 seeds (660 runs, about 10 min on a multi-core
   CPU; needs the trained networks): `python scripts/run_experiments.py`
 - Report figures and Markdown tables: `python scripts/make_figures.py`
+- Numerical check of the Step 4 stability results (about 3 min): `python scripts/check_stability.py`;
+  the derivations are in `docs/analysis/stability_analysis.pdf`
 - Tests, experiments and figures in one go, with a log in `results/logs/`:
   `python scripts/run_all.py`
 
