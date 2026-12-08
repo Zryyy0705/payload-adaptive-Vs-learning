@@ -73,10 +73,10 @@ def fig_payload(df):
 
 
 def fig_noise(df):
-    fig, ax = plt.subplots(figsize=(8, 3.6))
+    fig, ax = plt.subplots(figsize=(10, 3.6))      # same width as S1/S2, so the legend fits on one row
     grouped_bars(ax, df, "S4", "rms_ss_deg", "RMS error, last 10 s [deg]")
     ax.set_title("S4: sensor noise, 2 kg payload")
-    legend_on_top(fig, ax, ncol=3)
+    legend_on_top(fig, ax)
     fig.tight_layout()
     fig.savefig(FIG / "exp_s4_noise.png")
     plt.close(fig)
