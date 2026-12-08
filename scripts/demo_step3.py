@@ -20,7 +20,7 @@ from src.controllers.adaptive import SlotineLi
 from src.controllers.ctc import CTC
 from src.controllers.residual import ResidualCTC
 from src.learning.data import HISTORY_STEP
-from src.learning.model import NumpyMLP, load_model
+from src.learning.model import load_model, numpy_copy
 from src.model.params import RobotParams, nominal_params
 from src.sim.integrator import simulate
 from src.sim.trajectories import random_sinusoid
@@ -34,7 +34,7 @@ TEST_SEED = 10_000                  # training runs use seeds 0-499
 
 def load_net(history_ms, n_traj, seed=0):
     model, _ = load_model(model_path(history_ms, n_traj, seed))
-    return NumpyMLP(model), int(round(history_ms / 1000 / HISTORY_STEP))
+    return numpy_copy(model), int(round(history_ms / 1000 / HISTORY_STEP))
 
 
 def controllers(traj, p, plant, nets):

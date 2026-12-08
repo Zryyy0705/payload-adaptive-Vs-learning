@@ -31,13 +31,14 @@ payload-adaptive-Vs-learning/
 │   ├── sim/           # integrator, trajectories, torque saturation
 │   ├── controllers/   # CTC, Slotine–Li adaptive, residual-NN controller
 │   └── learning/      # dataset generation, MLP, training
-├── experiments/
-│   └── configs/       # YAML configs for scenarios S1–S5
+├── experiments/       # scenario definitions S1–S5 and the per-case runner
 ├── scripts/           # entry points (data, training, demos, figures)
 ├── tests/             # model, controller and learning checks
 ├── results/
 │   ├── figures/       # generated plots
 │   ├── data/          # generated data (git-ignored)
+│   ├── experiments/   # results.csv, summary.csv, tables.md
+│   ├── logs/          # logs written by scripts/run_all.py
 │   └── models/        # trained networks (*.pt git-ignored) and summary.csv
 ├── notebooks/         # exploration only
 └── docs/              # derivations, notes
@@ -53,7 +54,7 @@ model from Step 1. Each step ends with a commit and a git tag (`step1`, `step2`,
 | 2 | Trajectories, computed-torque and Slotine–Li adaptive control | `src/sim/trajectories.py`, `src/controllers/`, `tests/test_controllers.py`, `scripts/demo_step2.py` |
 | 3 | Residual-dynamics network (data, training, controller) | `src/learning/`, `src/controllers/residual.py`, `tests/test_learning.py`, `scripts/generate_data.py`, `scripts/train_residual.py`, `scripts/demo_step3.py` |
 | 4 | Mathematical analysis | report (no code) |
-| 5 | Experiments S1–S5 | `experiments/`, `scripts/` |
+| 5 | Experiments S1–S5, figures and tables | `experiments/scenarios.py`, `scripts/run_experiments.py`, `scripts/make_figures.py` |
 
 ## Environment setup
 Tested with Python 3.10–3.13 on Windows/Linux/macOS. No ROS required.
@@ -82,21 +83,25 @@ pip install -r requirements.txt
 
 Figures are written to `results/figures/`.
 
-TODO (added as later steps are implemented):
-- Run all experiments (S1–S5, 10 seeds): `python scripts/...`
-- Reproduce report figures: `python scripts/...`
+- Experiments S1–S5, six controllers, 10 seeds (660 runs, about 10 min on a multi-core
+  CPU; needs the trained networks): `python scripts/run_experiments.py`
+- Report figures and Markdown tables: `python scripts/make_figures.py`
+- Tests, experiments and figures in one go, with a log in `results/logs/`:
+  `python scripts/run_all.py`
 
 ## Experiments
 | ID | Scenario |
 |----|----------|
-| S1 | Payload within training range |
-| S2 | Payload outside training range (extrapolation) |
-| S3 | Payload change during motion |
-| S4 | Sensor noise |
-| S5 | Unseen trajectory shape |
+| S1 | Payload within training range (0.5, 1.5, 2.5 kg) |
+| S2 | Payload outside training range (3.0, 4.0 kg) |
+| S3 | Payload picked up (0 → 2.5 kg) or dropped (2.5 → 0 kg) at t = 10 s |
+| S4 | Sensor noise (none, low, high) |
+| S5 | Unseen trajectory shape (pick-and-place) |
 
-Metrics: RMS / max tracking error (mean ± std over seeds), control effort,
-computation time per step, data requirement.
+All scenarios: 20 s, Coulomb friction on, unseen test trajectories. Metrics, mean ± std over
+10 seeds: RMS / max tracking error (last 10 s and whole run), control effort, computation
+time per control step, payload estimate (adaptive), peak error and error growth after the switch (S3),
+and, from the ablations, the amount of training data needed.
 
 ## Results
 TODO

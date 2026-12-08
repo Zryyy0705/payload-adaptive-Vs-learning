@@ -98,3 +98,12 @@ def test_coulomb_term_removes_friction_error():
             assert abs(ctrl.theta[0] - 2.0) < 0.2
             assert np.all(np.abs(ctrl.theta[4:] - P.Fc) < 0.3 * P.Fc)
     assert errors[1] < 0.1 * errors[0]
+
+
+def test_switch_response_peak_and_ratio():
+    from experiments.scenarios import switch_response
+    t = np.arange(0, 20, 0.001)
+    e = np.where(t < 10, 0.1, 0.3)      # error triples after the switch
+    peak, ratio = switch_response(t, e, 10.0)
+    assert abs(peak - 0.3) < 1e-12
+    assert abs(ratio - 3.0) < 1e-9

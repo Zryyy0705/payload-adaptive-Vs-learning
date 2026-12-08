@@ -1,11 +1,12 @@
-"""MLP for the residual torque, plus a NumPy copy for use inside the control loop.
+"""MLP for the residual torque, and the conversion to the NumPy copy used in the control loop.
 
 The network sees normalised inputs and predicts normalised torques; the mean and
 standard deviation are stored with the weights so the model file is self-contained.
 """
-import numpy as np
 import torch
 from torch import nn
+
+from src.learning.numpy_mlp import NORMS, NumpyMLP
 
 
 class ResidualMLP(nn.Module):
@@ -36,24 +37,13 @@ class ResidualMLP(nn.Module):
         return self.forward(x) * self.y_std + self.y_mean
 
 
-class NumpyMLP:
-    """Same network evaluated with NumPy. One call is far cheaper than going
+def numpy_copy(model: ResidualMLP) -> NumpyMLP:
+    """Copy the weights into a NumpyMLP. One call is far cheaper than going
     through torch, which matters at 1 kHz."""
-
-    def __init__(self, model: ResidualMLP):
-        linears = [m for m in model.net if isinstance(m, nn.Linear)]
-        self.W = [m.weight.detach().numpy().astype(np.float64) for m in linears]
-        self.b = [m.bias.detach().numpy().astype(np.float64) for m in linears]
-        self.x_mean, self.x_std, self.y_mean, self.y_std = (
-            getattr(model, n).numpy().astype(np.float64)
-            for n in ("x_mean", "x_std", "y_mean", "y_std"))
-
-    def __call__(self, x):
-        h = (x - self.x_mean) / self.x_std
-        for W, b in zip(self.W[:-1], self.b[:-1]):
-            h = W @ h + b
-            h = h * 0.5 * (1.0 + np.tanh(0.5 * h))   # SiLU, written with tanh so it cannot overflow
-        return (self.W[-1] @ h + self.b[-1]) * self.y_std + self.y_mean
+    linears = [m for m in model.net if isinstance(m, nn.Linear)]
+    return NumpyMLP([m.weight.detach().numpy() for m in linears],
+                    [m.bias.detach().numpy() for m in linears],
+                    *(getattr(model, n).numpy() for n in NORMS))
 
 
 def save_model(model, path, **info):

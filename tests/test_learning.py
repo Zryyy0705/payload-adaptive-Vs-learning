@@ -6,7 +6,7 @@ import torch
 from src.controllers.ctc import CTC
 from src.controllers.residual import ResidualCTC
 from src.learning import data
-from src.learning.model import NumpyMLP, ResidualMLP
+from src.learning.model import ResidualMLP, numpy_copy
 from src.learning.train import train
 from src.model.dynamics import friction, payload_terms
 from src.model.params import RobotParams, nominal_params
@@ -53,7 +53,7 @@ def test_numpy_copy_matches_torch_model():
     model = ResidualMLP(99)
     X = np.random.default_rng(0).normal(size=(5, 99)).astype(np.float32)
     model.set_normalisation(X, np.random.default_rng(1).normal(size=(5, 3)).astype(np.float32))
-    net = NumpyMLP(model)
+    net = numpy_copy(model)
     with torch.no_grad():
         expected = model.predict(torch.from_numpy(X)).numpy()
     for x, y in zip(X, expected):

@@ -2,8 +2,8 @@
 
 Meant to be started with VS Code's Run button and left alone. Every step runs with
 the same Python that started this script, and its output goes both to the screen
-and to results/logs/run_all_<date-time>.txt. A failing step is reported and the
-next step still runs.
+and to results/logs/run_all_<date-time>.txt. If a step fails, the later steps are
+skipped, since each one uses the output of the one before.
 
     python scripts/run_all.py
 """
@@ -16,9 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STEPS = [
     ("tests", ["-m", "pytest", "-q", "tests"]),
-    ("comparison of six controllers", ["scripts/demo_step3.py"]),
-    ("ablation: history length", ["scripts/train_residual.py", "--ablation", "history"]),
-    ("ablation: amount of data", ["scripts/train_residual.py", "--ablation", "data"]),
+    ("experiments S1-S5", ["scripts/run_experiments.py"]),
+    ("figures and tables", ["scripts/make_figures.py"]),
 ]
 
 
@@ -37,7 +36,8 @@ def main():
         for name, args in STEPS:
             out(f"\n===== {name} =====")
             t0 = time.time()
-            proc = subprocess.Popen([sys.executable, *args], cwd=ROOT, stdout=subprocess.PIPE,
+            # -u: the child prints immediately instead of filling a buffer first
+            proc = subprocess.Popen([sys.executable, "-u", *args], cwd=ROOT, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                                     errors="replace")
             for line in proc.stdout:
@@ -46,6 +46,8 @@ def main():
             minutes = (time.time() - t0) / 60
             results.append((name, code, minutes))
             out(f"----- {name}: {'OK' if code == 0 else f'FAILED (exit {code})'}, {minutes:.1f} min")
+            if code != 0:
+                break
 
         out("\n===== summary =====")
         for name, code, minutes in results:

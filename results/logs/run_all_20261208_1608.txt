@@ -1,0 +1,50 @@
+Python: C:\venvs\el4033\Scripts\python.exe
+
+===== tests =====
+........................................................................ [ 34%]
+........................................................................ [ 68%]
+..................................................................       [100%]
+210 passed in 27.33s
+----- tests: OK, 0.5 min
+
+===== experiments S1-S5 =====
+660 simulations of 20 s on 8 processes
+  50/660 done, 93 s
+  100/660 done, 130 s
+  150/660 done, 180 s
+  200/660 done, 248 s
+  250/660 done, 315 s
+  300/660 done, 390 s
+  350/660 done, 469 s
+  400/660 done, 512 s
+  450/660 done, 556 s
+  500/660 done, 622 s
+  550/660 done, 695 s
+  600/660 done, 773 s
+  650/660 done, 836 s
+  660/660 done, 836 s
+
+Mean RMS tracking error over the last 10 s [deg]
+scenario                S1                       S2                           S3                        S4                                  S5
+condition           0.5 kg  1.5 kg  2.5 kg   3.0 kg   4.0 kg pick up 0 -> 2.5 kg drop 2.5 -> 0 kg no noise low noise high noise pick and place
+method
+Nominal CTC         7.8181  8.5236  9.6708  10.3331  11.7316              9.5566           7.7806   9.0588    9.0588     9.0585         8.4240
+Adaptive            2.3475  2.3509  2.3515   2.3508   2.3488              2.3573           2.3923   2.3519    2.3518     2.3510         1.8934
+Adaptive + Coulomb  0.0960  0.1053  0.1134   0.1174   0.1256              0.4358           0.4207   0.1097    0.1113     0.1514         0.2156
+CTC + NN-a          1.9391  0.7397  2.8832   3.9684   6.0480              2.8219           3.0981   1.7786    1.7784     1.7779         1.9231
+CTC + NN-h          0.0258  0.0244  0.0277   0.0325   0.0516              0.0293           0.0287   0.0252    0.0298     0.1211         0.0869
+Oracle CTC          0.0057  0.0049  0.0044   0.0042   0.0039              0.0044           0.0063   0.0047    0.0120     0.1032         0.0041
+
+Saved C:\Users\fahri\OneDrive\InstitutTeknologiBandung\Semester 7\Robotika\Tubes\payload-adaptive-Vs-learning\results\experiments\results.csv and C:\Users\fahri\OneDrive\InstitutTeknologiBandung\Semester 7\Robotika\Tubes\payload-adaptive-Vs-learning\results\experiments\summary.csv
+----- experiments S1-S5: OK, 14.0 min
+
+===== figures and tables =====
+Figures in C:\Users\fahri\OneDrive\InstitutTeknologiBandung\Semester 7\Robotika\Tubes\payload-adaptive-Vs-learning\results\figures, tables in C:\Users\fahri\OneDrive\InstitutTeknologiBandung\Semester 7\Robotika\Tubes\payload-adaptive-Vs-learning\results\experiments\tables.md
+----- figures and tables: OK, 0.6 min
+
+===== summary =====
+OK         0.5 min  tests
+OK        14.0 min  experiments S1-S5
+OK         0.6 min  figures and tables
+
+Log saved to C:\Users\fahri\OneDrive\InstitutTeknologiBandung\Semester 7\Robotika\Tubes\payload-adaptive-Vs-learning\results\logs\run_all_20261208_1608.txt
