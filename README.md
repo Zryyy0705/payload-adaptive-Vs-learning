@@ -17,7 +17,9 @@ dynamics).
 - Methods:
   1. Computed-torque control (CTC) with nominal model (baseline)
   2. Slotine–Li adaptive control, estimating `θ = [m_p, B1, B2, B3]`
-  3. CTC + residual MLP learning `Δτ = τ − τ_nominal`
+  3. CTC + residual MLP learning `Δτ = τ − τ_nominal`, without history (NN-a) and with
+     a 50 ms history of past residual torques (NN-h)
+  4. CTC with the true model (oracle, upper bound)
 - Full model derivation: [`docs/model_derivation.pdf`](docs/model_derivation.pdf)
 
 ## Repository structure
@@ -30,11 +32,12 @@ payload-adaptive-Vs-learning/
 │   └── learning/      # dataset generation, MLP, training
 ├── experiments/
 │   └── configs/       # YAML configs for scenarios S1–S5
-├── scripts/           # entry points (run experiments, make figures)
-├── tests/             # model verification (V1–V8 in docs)
+├── scripts/           # entry points (data, training, demos, figures)
+├── tests/             # model, controller and learning checks
 ├── results/
 │   ├── figures/       # generated plots
-│   └── data/          # generated data (git-ignored)
+│   ├── data/          # generated data (git-ignored)
+│   └── models/        # trained networks (*.pt git-ignored) and summary.csv
 ├── notebooks/         # exploration only
 └── docs/              # derivations, notes
 ```
@@ -47,12 +50,12 @@ model from Step 1. Each step ends with a commit and a git tag (`step1`, `step2`,
 |------|---------|----------|
 | 1 | Dynamics model, simulator, model verification | `src/model/`, `src/sim/`, `tests/test_model.py`, `scripts/check_model.py` |
 | 2 | Trajectories, computed-torque and Slotine–Li adaptive control | `src/sim/trajectories.py`, `src/controllers/`, `tests/test_controllers.py`, `scripts/demo_step2.py` |
-| 3 | Residual-dynamics network (data, training) | `src/learning/` |
+| 3 | Residual-dynamics network (data, training, controller) | `src/learning/`, `src/controllers/residual.py`, `tests/test_learning.py`, `scripts/generate_data.py`, `scripts/train_residual.py`, `scripts/demo_step3.py` |
 | 4 | Mathematical analysis | report (no code) |
 | 5 | Experiments S1–S5 | `experiments/`, `scripts/` |
 
 ## Environment setup
-Tested with Python 3.10–3.12 on Windows/Linux/macOS. No ROS required.
+Tested with Python 3.10–3.13 on Windows/Linux/macOS. No ROS required.
 
 ```bash
 git clone https://github.com/Zryyy0705/payload-adaptive-Vs-learning.git
@@ -66,15 +69,19 @@ pip install -r requirements.txt
 ```
 
 ## How to run
-- All checks (model and controllers, about 15 s): `python -m pytest -q tests`
+- All checks (model, controllers, learning; about 30 s): `python -m pytest -q tests`
 - Model numbers and Step 1 figures: `python scripts/check_model.py`
 - CTC vs adaptive vs oracle on one trajectory, m_p = 2 kg: `python scripts/demo_step2.py`
+- Residual network:
+  1. Training data, 500 trajectories of 10 s (a few minutes on a multi-core CPU):
+     `python scripts/generate_data.py`
+  2. NN-a and NN-h, three seeds each: `python scripts/train_residual.py`
+  3. Ablations: `python scripts/train_residual.py --ablation history` and `--ablation data`
+  4. All five controllers on an unseen trajectory: `python scripts/demo_step3.py`
 
 Figures are written to `results/figures/`.
 
 TODO (added as later steps are implemented):
-- Generate training data: `python scripts/...`
-- Train residual network: `python scripts/...`
 - Run all experiments (S1–S5, 10 seeds): `python scripts/...`
 - Reproduce report figures: `python scripts/...`
 

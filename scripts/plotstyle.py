@@ -1,15 +1,16 @@
 """Shared matplotlib look for the report figures.
 
-Colours: categorical slots 1-3 and the blue ordinal ramp from the dataviz reference
-palette. Both sets were checked with its colour-vision validator; slots 2 and 3 are
-below 3:1 contrast on white, so lines in those colours always get a direct label.
+Colours: categorical slots 1-5 and the blue ordinal ramp from the dataviz reference
+palette. Both sets were checked with its colour-vision validator. Slots 2-5 are below
+3:1 contrast on white, so plots using them carry direct labels or printed values.
 """
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-SERIES = ["#257de0", "#f47230", "#00b894"]                 # blue, orange, aqua
+# blue, orange, aqua, yellow, magenta: passes the adjacent-pair checks in this order
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]
 PAYLOAD_RAMP = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]  # light to dark = light to heavy
 INK, INK_SOFT, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 
