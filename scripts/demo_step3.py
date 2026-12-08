@@ -1,4 +1,4 @@
-"""Step 3c: all five controllers on unseen trajectories, Coulomb friction on.
+"""Step 3c: all six controllers on unseen trajectories, Coulomb friction on.
 
 Needs the models from train_residual.py (seed 0, all trajectories).
 
@@ -41,6 +41,7 @@ def controllers(traj, p, plant, nets):
     (net_a, _), (net_h, H) = nets
     return {"Nominal CTC": CTC(traj, nominal_params()),
             "Adaptive": SlotineLi(traj, p, DT),
+            "Adaptive + Coulomb": SlotineLi(traj, p, DT, coulomb=True),
             "CTC + NN-a": ResidualCTC(traj, net_a, 0),
             "CTC + NN-h": ResidualCTC(traj, net_h, H),
             "Oracle CTC": CTC(traj, plant)}
@@ -63,9 +64,9 @@ def main(n_traj=500):
 
     names = list(controllers(traj, p, p, nets))
     print("RMS tracking error over the last 5 s, all joints [deg], Coulomb friction on")
-    print(f"{'':16s}" + "".join(f"{mp:>10.1f} kg" for mp in PAYLOADS))
+    print(f"{'':20s}" + "".join(f"{mp:>10.1f} kg" for mp in PAYLOADS))
     for name in names:
-        print(f"{name:16s}" + "".join(f"{rms[name, mp]:13.4f}" for mp in PAYLOADS))
+        print(f"{name:20s}" + "".join(f"{rms[name, mp]:13.4f}" for mp in PAYLOADS))
 
     FIG.mkdir(parents=True, exist_ok=True)
     plot(names, rms, curves)
@@ -75,11 +76,11 @@ def main(n_traj=500):
 def plot(names, rms, curves):
     fig, (ax_bar, ax_t) = plt.subplots(1, 2, figsize=(10.5, 3.8),
                                        gridspec_kw={"width_ratios": [1.1, 1]})
-    width = 0.16
+    width = 0.14
     x = np.arange(len(PAYLOADS))
     for i, (name, color) in enumerate(zip(names, SERIES)):
         values = [rms[name, mp] for mp in PAYLOADS]
-        bars = ax_bar.bar(x + (i - 2) * width, values, width * 0.88, color=color, label=name)
+        bars = ax_bar.bar(x + (i - 2.5) * width, values, width * 0.88, color=color, label=name)
         for bar, v in zip(bars, values):
             ax_bar.text(bar.get_x() + bar.get_width() / 2, v * 1.15, f"{v:.2g}", ha="center",
                         va="bottom", fontsize=6, rotation=90, color=INK_SOFT)
@@ -98,7 +99,7 @@ def plot(names, rms, curves):
              title=f"Error over time, {mp:g} kg payload")
 
     handles, labels = ax_bar.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=5, bbox_to_anchor=(0.5, 1.04))
+    fig.legend(handles, labels, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.04))
     fig.tight_layout()
     fig.savefig(FIG / "step3_comparison.png")
     plt.close(fig)

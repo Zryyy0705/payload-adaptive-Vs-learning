@@ -48,7 +48,7 @@ def train(runs, history_ms, seed=0, epochs=100, batch=512, lr=1e-3, patience=10,
         else:
             waited += 1
         if verbose and epoch % 10 == 0:
-            print(f"  epoch {epoch:3d}  val loss {val:.4f}")
+            print(f"  epoch {epoch:3d}  val loss {val:.3e}")
         if waited >= patience:
             break
 

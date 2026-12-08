@@ -16,7 +16,8 @@ dynamics).
   and viscous friction; Coulomb friction is left unmodelled.
 - Methods:
   1. Computed-torque control (CTC) with nominal model (baseline)
-  2. Slotine–Li adaptive control, estimating `θ = [m_p, B1, B2, B3]`
+  2. Slotine–Li adaptive control, estimating `θ = [m_p, B1, B2, B3]`, and a variant that
+     also estimates the Coulomb friction levels `Fc1..Fc3`
   3. CTC + residual MLP learning `Δτ = τ − τ_nominal`, without history (NN-a) and with
      a 50 ms history of past residual torques (NN-h)
   4. CTC with the true model (oracle, upper bound)
@@ -77,7 +78,7 @@ pip install -r requirements.txt
      `python scripts/generate_data.py`
   2. NN-a and NN-h, three seeds each: `python scripts/train_residual.py`
   3. Ablations: `python scripts/train_residual.py --ablation history` and `--ablation data`
-  4. All five controllers on an unseen trajectory: `python scripts/demo_step3.py`
+  4. All six controllers on an unseen trajectory: `python scripts/demo_step3.py`
 
 Figures are written to `results/figures/`.
 

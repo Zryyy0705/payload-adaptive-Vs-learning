@@ -1,0 +1,236 @@
+Python: C:\venvs\el4033\Scripts\python.exe
+
+===== tests =====
+........................................................................ [ 34%]
+........................................................................ [ 68%]
+.................................................................        [100%]
+209 passed in 34.13s
+----- tests: OK, 0.6 min
+
+===== comparison of six controllers =====
+RMS tracking error over the last 5 s, all joints [deg], Coulomb friction on
+                           1.0 kg       2.0 kg       3.5 kg
+Nominal CTC                4.3316       5.1574       6.8141
+Adaptive                   1.3430       1.3434       1.3377
+Adaptive + Coulomb         0.0272       0.0202       0.0243
+CTC + NN-a                 0.2910       1.6226       4.0140
+CTC + NN-h                 0.0099       0.0100       0.0212
+Oracle CTC                 0.0028       0.0025       0.0022
+
+Figure saved in C:\Users\fahri\OneDrive\InstitutTeknologiBandung\Semester 7\Robotika\Tubes\payload-adaptive-Vs-learning\results\figures\step3_comparison.png
+----- comparison of six controllers: OK, 1.6 min
+
+===== ablation: history length =====
+history 0 ms, 500 trajectories, seed 0
+  epoch   0  val loss 8.405e-02
+  epoch  10  val loss 1.174e-01
+  stopped after 11 epochs, 32 s, test RMS [0.975 4.483 2.285] N m (target RMS [22.1 14.7  7.6])
+history 0 ms, 500 trajectories, seed 1
+  epoch   0  val loss 8.856e-02
+  epoch  10  val loss 1.394e-01
+  stopped after 12 epochs, 32 s, test RMS [0.845 4.537 2.277] N m (target RMS [22.4 13.7  7.3])
+history 0 ms, 500 trajectories, seed 2
+  epoch   0  val loss 9.300e-02
+  epoch  10  val loss 1.458e-01
+  stopped after 11 epochs, 31 s, test RMS [1.02 4.07 1.98] N m (target RMS [22.1 14.7  7.3])
+history 20 ms, 500 trajectories, seed 0
+  epoch   0  val loss 2.341e-04
+  epoch  10  val loss 6.310e-05
+  epoch  20  val loss 3.226e-05
+  epoch  30  val loss 1.717e-05
+  epoch  40  val loss 2.310e-05
+  stopped after 48 epochs, 122 s, test RMS [0.07  0.039 0.027] N m (target RMS [22.1 14.7  7.6])
+history 20 ms, 500 trajectories, seed 1
+  epoch   0  val loss 2.436e-04
+  epoch  10  val loss 3.410e-05
+  epoch  20  val loss 2.097e-05
+  stopped after 28 epochs, 72 s, test RMS [0.103 0.043 0.033] N m (target RMS [22.4 13.7  7.3])
+history 20 ms, 500 trajectories, seed 2
+  epoch   0  val loss 2.574e-04
+  epoch  10  val loss 4.998e-05
+  epoch  20  val loss 2.555e-05
+  stopped after 28 epochs, 78 s, test RMS [0.082 0.054 0.031] N m (target RMS [22.1 14.7  7.3])
+history 50 ms, 500 trajectories, seed 0
+  epoch   0  val loss 6.164e-04
+  epoch  10  val loss 2.353e-05
+  epoch  20  val loss 2.685e-05
+  epoch  30  val loss 2.181e-05
+  stopped after 34 epochs, 97 s, test RMS [0.059 0.041 0.02 ] N m (target RMS [22.1 14.7  7.6])
+history 50 ms, 500 trajectories, seed 1
+  epoch   0  val loss 5.934e-04
+  epoch  10  val loss 2.626e-05
+  epoch  20  val loss 1.585e-05
+  stopped after 29 epochs, 84 s, test RMS [0.062 0.041 0.023] N m (target RMS [22.4 13.7  7.3])
+history 50 ms, 500 trajectories, seed 2
+  epoch   0  val loss 6.733e-04
+  epoch  10  val loss 3.284e-05
+  epoch  20  val loss 1.669e-05
+  epoch  30  val loss 1.567e-05
+  epoch  40  val loss 1.862e-05
+  stopped after 46 epochs, 133 s, test RMS [0.075 0.048 0.023] N m (target RMS [22.1 14.7  7.3])
+history 100 ms, 500 trajectories, seed 0
+  epoch   0  val loss 8.204e-04
+  epoch  10  val loss 5.811e-05
+  epoch  20  val loss 2.847e-05
+  epoch  30  val loss 3.630e-05
+  epoch  40  val loss 1.442e-05
+  epoch  50  val loss 3.445e-05
+  stopped after 60 epochs, 184 s, test RMS [0.051 0.05  0.017] N m (target RMS [22.2 14.7  7.6])
+history 100 ms, 500 trajectories, seed 1
+  epoch   0  val loss 7.089e-04
+  epoch  10  val loss 4.010e-05
+  epoch  20  val loss 1.900e-05
+  stopped after 27 epochs, 83 s, test RMS [0.074 0.059 0.024] N m (target RMS [22.5 13.8  7.3])
+history 100 ms, 500 trajectories, seed 2
+  epoch   0  val loss 7.708e-04
+  epoch  10  val loss 8.171e-05
+  epoch  20  val loss 5.356e-05
+  epoch  30  val loss 1.422e-05
+  epoch  40  val loss 1.763e-05
+  stopped after 42 epochs, 124 s, test RMS [0.063 0.035 0.027] N m (target RMS [22.2 14.7  7.3])
+history 200 ms, 500 trajectories, seed 0
+  epoch   0  val loss 2.296e-04
+  epoch  10  val loss 8.432e-05
+  stopped after 20 epochs, 68 s, test RMS [0.122 0.082 0.035] N m (target RMS [22.2 14.7  7.6])
+history 200 ms, 500 trajectories, seed 1
+  epoch   0  val loss 1.753e-04
+  epoch  10  val loss 3.098e-05
+  epoch  20  val loss 7.019e-05
+  stopped after 26 epochs, 85 s, test RMS [0.105 0.081 0.034] N m (target RMS [22.5 13.8  7.3])
+history 200 ms, 500 trajectories, seed 2
+  epoch   0  val loss 2.031e-04
+  epoch  10  val loss 1.132e-04
+  epoch  20  val loss 6.481e-05
+  epoch  30  val loss 3.955e-05
+  epoch  40  val loss 5.486e-05
+  stopped after 44 epochs, 144 s, test RMS [0.075 0.066 0.032] N m (target RMS [22.2 14.7  7.3])
+----- ablation: history length: OK, 26.9 min
+
+===== ablation: amount of data =====
+history 50 ms, 25 trajectories, seed 0
+  epoch   0  val loss 8.257e-02
+  epoch  10  val loss 2.108e-03
+  epoch  20  val loss 1.414e-03
+  epoch  30  val loss 1.286e-03
+  epoch  40  val loss 1.161e-03
+  epoch  50  val loss 1.047e-03
+  epoch  60  val loss 9.438e-04
+  epoch  70  val loss 8.627e-04
+  epoch  80  val loss 7.431e-04
+  epoch  90  val loss 6.470e-04
+  stopped after 100 epochs, 15 s, test RMS [0.825 0.36  0.257] N m (target RMS [21.9 17.   8.9])
+history 50 ms, 25 trajectories, seed 1
+  epoch   0  val loss 1.061e-01
+  epoch  10  val loss 2.971e-03
+  epoch  20  val loss 2.378e-03
+  epoch  30  val loss 2.459e-03
+  stopped after 33 epochs, 5 s, test RMS [0.75  0.587 0.219] N m (target RMS [22.1 15.3  7.1])
+history 50 ms, 25 trajectories, seed 2
+  epoch   0  val loss 5.244e-02
+  epoch  10  val loss 2.052e-03
+  epoch  20  val loss 1.655e-03
+  epoch  30  val loss 1.585e-03
+  epoch  40  val loss 1.678e-03
+  stopped after 45 epochs, 7 s, test RMS [0.864 0.569 0.365] N m (target RMS [23.1 14.3  7.4])
+history 50 ms, 50 trajectories, seed 0
+  epoch   0  val loss 8.614e-03
+  epoch  10  val loss 1.075e-03
+  epoch  20  val loss 7.822e-04
+  epoch  30  val loss 4.944e-04
+  epoch  40  val loss 5.264e-04
+  epoch  50  val loss 2.791e-04
+  epoch  60  val loss 2.681e-04
+  epoch  70  val loss 2.354e-04
+  epoch  80  val loss 1.432e-04
+  epoch  90  val loss 1.008e-04
+  stopped after 100 epochs, 29 s, test RMS [0.21  0.099 0.066] N m (target RMS [22.9 15.6  8. ])
+history 50 ms, 50 trajectories, seed 1
+  epoch   0  val loss 7.887e-03
+  epoch  10  val loss 9.120e-04
+  epoch  20  val loss 7.041e-04
+  epoch  30  val loss 2.986e-04
+  epoch  40  val loss 1.646e-04
+  epoch  50  val loss 1.132e-04
+  epoch  60  val loss 8.800e-05
+  epoch  70  val loss 8.626e-05
+  epoch  80  val loss 1.680e-04
+  stopped after 85 epochs, 25 s, test RMS [0.205 0.124 0.057] N m (target RMS [24.7 15.4  7.6])
+history 50 ms, 50 trajectories, seed 2
+  epoch   0  val loss 5.546e-03
+  epoch  10  val loss 7.674e-04
+  epoch  20  val loss 4.989e-04
+  epoch  30  val loss 3.125e-04
+  epoch  40  val loss 1.667e-04
+  epoch  50  val loss 1.365e-04
+  stopped after 60 epochs, 18 s, test RMS [0.325 0.116 0.079] N m (target RMS [22.6 12.7  6.7])
+history 50 ms, 100 trajectories, seed 0
+  epoch   0  val loss 1.649e-03
+  epoch  10  val loss 4.256e-04
+  epoch  20  val loss 7.218e-05
+  epoch  30  val loss 1.486e-04
+  epoch  40  val loss 4.183e-05
+  epoch  50  val loss 3.936e-05
+  epoch  60  val loss 1.284e-04
+  epoch  70  val loss 2.197e-05
+  stopped after 75 epochs, 43 s, test RMS [0.087 0.049 0.041] N m (target RMS [21.3 14.4  7.3])
+history 50 ms, 100 trajectories, seed 1
+  epoch   0  val loss 1.747e-03
+  epoch  10  val loss 3.932e-04
+  epoch  20  val loss 9.968e-05
+  epoch  30  val loss 8.778e-05
+  stopped after 34 epochs, 19 s, test RMS [0.155 0.078 0.057] N m (target RMS [21.5 15.9  8.1])
+history 50 ms, 100 trajectories, seed 2
+  epoch   0  val loss 1.361e-03
+  epoch  10  val loss 3.320e-04
+  epoch  20  val loss 6.631e-05
+  epoch  30  val loss 3.633e-05
+  epoch  40  val loss 3.128e-05
+  epoch  50  val loss 8.892e-05
+  stopped after 52 epochs, 29 s, test RMS [0.104 0.088 0.04 ] N m (target RMS [23.3 14.   6.8])
+history 50 ms, 200 trajectories, seed 0
+  epoch   0  val loss 8.761e-04
+  epoch  10  val loss 7.604e-05
+  epoch  20  val loss 2.689e-05
+  stopped after 30 epochs, 34 s, test RMS [0.103 0.064 0.031] N m (target RMS [21.6 13.9  7.3])
+history 50 ms, 200 trajectories, seed 1
+  epoch   0  val loss 8.369e-04
+  epoch  10  val loss 4.269e-05
+  epoch  20  val loss 4.117e-05
+  epoch  30  val loss 4.043e-05
+  epoch  40  val loss 3.426e-05
+  stopped after 49 epochs, 55 s, test RMS [0.095 0.049 0.023] N m (target RMS [22.2 14.5  7.1])
+history 50 ms, 200 trajectories, seed 2
+  epoch   0  val loss 9.584e-04
+  epoch  10  val loss 5.829e-05
+  epoch  20  val loss 1.972e-04
+  epoch  30  val loss 3.478e-05
+  epoch  40  val loss 2.594e-05
+  epoch  50  val loss 1.255e-04
+  stopped after 57 epochs, 64 s, test RMS [0.086 0.037 0.022] N m (target RMS [22.5 14.7  6.8])
+history 50 ms, 500 trajectories, seed 0
+  epoch   0  val loss 6.164e-04
+  epoch  10  val loss 2.353e-05
+  epoch  20  val loss 2.685e-05
+  epoch  30  val loss 2.181e-05
+  stopped after 34 epochs, 97 s, test RMS [0.059 0.041 0.02 ] N m (target RMS [22.1 14.7  7.6])
+history 50 ms, 500 trajectories, seed 1
+  epoch   0  val loss 5.934e-04
+  epoch  10  val loss 2.626e-05
+  epoch  20  val loss 1.585e-05
+  stopped after 29 epochs, 82 s, test RMS [0.062 0.041 0.023] N m (target RMS [22.4 13.7  7.3])
+history 50 ms, 500 trajectories, seed 2
+  epoch   0  val loss 6.733e-04
+  epoch  10  val loss 3.284e-05
+  epoch  20  val loss 1.669e-05
+  epoch  30  val loss 1.567e-05
+  epoch  40  val loss 1.862e-05
+  stopped after 46 epochs, 137 s, test RMS [0.075 0.048 0.023] N m (target RMS [22.1 14.7  7.3])
+----- ablation: amount of data: OK, 12.7 min
+
+===== summary =====
+OK         0.6 min  tests
+OK         1.6 min  comparison of six controllers
+OK        26.9 min  ablation: history length
+OK        12.7 min  ablation: amount of data
+
+Log saved to C:\Users\fahri\OneDrive\InstitutTeknologiBandung\Semester 7\Robotika\Tubes\payload-adaptive-Vs-learning\results\logs\run_all_20261208_0804.txt

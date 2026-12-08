@@ -1,7 +1,7 @@
 """Checks of the trajectories and the classical controllers."""
 import numpy as np
 
-from src.controllers.adaptive import THETA_MAX, THETA_MIN, SlotineLi
+from src.controllers.adaptive import SlotineLi
 from src.controllers.ctc import CTC
 from src.model.params import RobotParams, nominal_params
 from src.sim.integrator import simulate
@@ -82,4 +82,19 @@ def test_projection_keeps_estimates_inside_box():
     ctrl = SlotineLi(traj, P, DT, Gamma=[50.0, 500.0, 500.0, 500.0])
     run(ctrl, P.with_(mp=4.0), traj, 5.0)
     log = np.array(ctrl.theta_log)
-    assert np.all(log >= THETA_MIN) and np.all(log <= THETA_MAX)
+    assert np.all(log >= ctrl.theta_min) and np.all(log <= ctrl.theta_max)
+
+
+def test_coulomb_term_removes_friction_error():
+    # with Coulomb friction on, plain adaptive control is held back by the unmodelled
+    # friction; estimating Fc as well should bring the error down by a large factor
+    traj = random_sinusoid(np.random.default_rng(1), P)
+    plant = P.with_(mp=2.0)
+    errors = []
+    for coulomb in (False, True):
+        ctrl = SlotineLi(traj, P, DT, coulomb=coulomb)
+        errors.append(rms(run(ctrl, plant, traj, 10.0)[1][-3000:]))
+        if coulomb:
+            assert abs(ctrl.theta[0] - 2.0) < 0.2
+            assert np.all(np.abs(ctrl.theta[4:] - P.Fc) < 0.3 * P.Fc)
+    assert errors[1] < 0.1 * errors[0]
