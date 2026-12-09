@@ -7,7 +7,6 @@ Trajectory tracking of a 3-DOF elbow manipulator (PUMA 560 parameters) carrying 
 adaptive control) with a deep-learning approach (computed torque + learned residual
 dynamics).
 
-- Report (IEEE format): [`report/main.pdf`](report/main.pdf)
 - Video: *link to be added*
 
 ## Problem summary
@@ -44,7 +43,6 @@ payload-adaptive-Vs-learning/
 ├── notebooks/         # exploration only
 ├── docs/              # model derivation, stability analysis (docs/analysis/)
 ├── video/             # narration script and Manim animations for the video
-└── report/            # IEEE report (LaTeX source and PDF)
 ```
 
 ## Project steps and where they live
