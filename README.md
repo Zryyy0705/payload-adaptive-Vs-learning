@@ -161,4 +161,4 @@ The contribution statement in the report gives the sections and files each membe
 The full reference list is in the report.
 
 ## Use of generative AI
-We used Claude (Anthropic) to brainstorm the topic and search related work, to write, refactor and debug the Python code, and to draft and edit the report text. Each member reviewed, ran and understood the code for their own part, and reviewed and revised their section of the report. The derivations of the model and the stability analysis were worked out by hand by the group. The group made the design decisions, ran all experiments and checked all results. The full declaration is in the report.
+We used Claude (Anthropic) to brainstorm the topic and search related work, to refactor and debug the Python code. Each member reviewed, ran and understood the code for their own part, and reviewed and revised their section of the report. The derivations of the model and the stability analysis were worked out by hand by the group. The group made the design decisions, ran all experiments and checked all results. The full declaration is in the report.
