@@ -21,7 +21,7 @@ dynamics).
      also estimates the Coulomb friction levels `Fc1..Fc3`
   3. CTC + residual MLP learning `Δτ = τ − τ_nominal`, without history (NN-a) and with
      a 50 ms history of past residual torques (NN-h)
-  4. CTC with the true model (oracle, upper bound)
+  4. CTC with the true model (oracle, best achievable case)
 - Full model derivation: [`docs/model_derivation.pdf`](docs/model_derivation.pdf)
 
 ## Repository structure
@@ -43,6 +43,7 @@ payload-adaptive-Vs-learning/
 │   └── models/        # trained networks (*.pt git-ignored) and summary.csv
 ├── notebooks/         # exploration only
 ├── docs/              # model derivation, stability analysis (docs/analysis/)
+├── video/             # narration script and Manim animations for the video
 └── report/            # IEEE report (LaTeX source and PDF)
 ```
 
@@ -90,6 +91,12 @@ Figures are written to `results/figures/`.
 - Report figures and Markdown tables: `python scripts/make_figures.py`
 - Numerical check of the Step 4 stability results (about 3 min): `python scripts/check_stability.py`;
   the derivations are in `docs/analysis/stability_analysis.pdf`
+- 3D animations for the video (three controllers side by side, about 3 min each, written to
+  `results/videos/`): `python scripts/animate.py --scenario s3` (also `s1`, `s5`)
+- Video material in `video/`: the narration script `video/naskah_video.pdf`, and Manim
+  animations of the equations and results (`pip install manim`, needs LaTeX):
+  `python video/prep_data.py`, then `python video/build_animatic.py`
+  (joins them with the 3D clip into `results/videos/animatic.mp4`)
 - Tests, experiments and figures in one go, with a log in `results/logs/`:
   `python scripts/run_all.py`
 
@@ -122,12 +129,12 @@ Full tables with standard deviations: [`results/experiments/tables.md`](results/
 
 Main findings:
 - CTC + NN-h (50 ms residual history) tracks about four times better than Adaptive + Coulomb
-  inside the training range and handles a sudden payload change within its history window
-  (peak error 0.13° against 2.1°).
+  inside the training range. After a sudden payload change its peak error is 0.13°, against
+  2.1° for Adaptive + Coulomb.
 - Outside the training range (4 kg) the error of NN-h doubles; Adaptive + Coulomb changes by
   about 30% from 0.5 to 4 kg.
-- Without Coulomb terms the adaptive law stalls at 2.35° for any payload, the level predicted
-  by the ultimate bound in the stability analysis.
+- Without Coulomb terms the adaptive law stalls at 2.35° for any payload, inside the
+  ultimate bound derived in the stability analysis.
 - Without history (NN-a) the network cannot infer the payload and only learns the average
   correction; history length and training-set size are compared in `results/figures/ablation.png`.
 
@@ -154,8 +161,4 @@ The contribution statement in the report gives the sections and files each membe
 The full reference list is in the report.
 
 ## Use of generative AI
-We used Claude (Anthropic) to brainstorm the topic and search related work;
-refactor and debug the Python code; to draft the LaTeX derivations and the stability analysis;
-and to draft the report. The group chose the topic, made the design
-decisions, ran all experiments, checked the derivations and results, and diagnosed the two
-failed network designs. The full declaration is in the report.
+We used Claude (Anthropic) to brainstorm the topic and search related work, to write, refactor and debug the Python code, and to draft and edit the report text. Each member reviewed, ran and understood the code for their own part, and reviewed and revised their section of the report. The derivations of the model and the stability analysis were worked out by hand by the group. The group made the design decisions, ran all experiments and checked all results. The full declaration is in the report.

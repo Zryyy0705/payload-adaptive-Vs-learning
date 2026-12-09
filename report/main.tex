@@ -45,10 +45,10 @@ The network predicts the residual torque from the reference and, in one variant,
 a 50~ms history of past residual torques. Across 660 simulations (five scenarios, six
 controllers, ten seeds), the history-based network gives the lowest error inside the
 training range, 0.024--0.028$^\circ$ RMS, about four times lower than adaptive control
-with Coulomb compensation. It also absorbs a sudden payload change within a few tens of
-milliseconds. Its error doubles at 4~kg, outside the 0--2.5~kg training range, and each
-control step costs about six times more computation. The adaptive law changes little
-with payload. We prove asymptotic tracking for the adaptive law and an exact
+with Coulomb compensation. After a sudden payload change its peak error is
+0.13$^\circ$, against 2.1$^\circ$ for the adaptive law. Its error doubles at 4~kg, outside the 0--2.5~kg training range, and each
+control step costs about six times more computation. The error of the adaptive law
+changes by about 30\% between 0.5 and 4~kg. We prove asymptotic tracking for the adaptive law and an exact
 $L_\infty$ bound for all computed-torque variants, and check both against the
 simulator.
 \end{abstract}
@@ -377,8 +377,9 @@ Oracle CTC         & 0.0057 & 0.0049 & 0.0044 & 0.0042 & 0.0039 & 0.0044 & 0.006
 
 Table~\ref{tab:main} and Fig.~\ref{fig:payload} summarise the results. Nominal CTC
 degrades from 7.8$^\circ$ to 11.7$^\circ$ as the payload grows. \emph{Adaptive} removes
-the payload effect but stays at 2.35$^\circ$ for every mass, which is the level
-predicted by Proposition~\ref{prop:nc} for unmodelled Coulomb friction. Adding the
+the payload effect but stays at 2.35$^\circ$ for every mass. This plateau lies within
+the ultimate bound of Proposition~\ref{prop:nc}, which attributes it to unmodelled
+Coulomb friction. Adding the
 Coulomb columns lowers the error by a factor of about 20, to 0.10--0.13$^\circ$, and
 the error grows by about 30\% from 0.5 to 4~kg.
 
@@ -401,8 +402,8 @@ the average correction.
 
 \subsection{Payload change (S3)}
 
-Fig.~\ref{fig:switch} shows one seed. NN-h reacts to the pick-up within its 50~ms
-history window: its peak error after the switch is 0.13$^\circ$ and the RMS error over
+Fig.~\ref{fig:switch} shows one seed; the numbers are means over ten seeds. NN-h
+barely reacts to the pick-up: its peak error after the switch is 0.13$^\circ$ and the RMS error over
 the following 2~s is only 1.4 times the value before the switch. Adaptive~+~Coulomb
 reaches a peak of 2.1$^\circ$, and its error over the next 2~s is 12 times the value
 before the switch. With $\Gamma_1=2$ the payload estimate takes one to several seconds
@@ -430,8 +431,9 @@ NN-a are dominated by model error and do not change.
 \subsection{Different trajectory type (S5)}
 
 On point-to-point moves, which the networks never saw, NN-h stays the most accurate
-(0.094$^\circ$ RMS over the run, against 0.026$^\circ$ in S1, which is measured over
-the last 10~s only).
+(0.094$^\circ$ RMS over the whole run). For comparison, with the same 2~kg payload on
+the sinusoidal test trajectories (S4, no noise) it reaches 0.025$^\circ$, measured over
+the last 10~s only.
 Adaptive~+~Coulomb degrades more, to 0.67$^\circ$ (Fig.~\ref{fig:s5}). The moves start and stop
 repeatedly, so the velocity often passes through zero; there the Coulomb term switches
 sign and the friction estimates have to settle again, which we believe explains most
@@ -472,13 +474,15 @@ implementation. Both fit in the 1~ms period, but NN-h uses three quarters of it.
 Table~\ref{tab:compare} summarises the comparison. The adaptive law needs a model
 whose structure is right; once it is, its guarantee holds for any payload and it needs
 no data. The structure matters: without the Coulomb columns the same law is 20 times
-less accurate, and the analysis predicts the exact level at which it stalls. Its weak
+less accurate, and the level at which it stalls stays inside the ultimate bound of
+Proposition~\ref{prop:nc}. Its weak
 points are the speed of adaptation after a sudden change, which is set by $\Gamma$ and
 traded against noise, and the parameters that are not excited by the motion.
 
 The residual network needs no friction model and learns whatever the nominal model
-misses, including the Coulomb shape. With a short history it effectively infers the
-payload, which is why it handles the switch in S3 so well. It pays for this with data
+misses, including the Coulomb shape. The ablation suggests that a short history is
+enough to infer the payload: 20~ms of history lowers the torque error from 4.97 to
+0.10~N\,m. We read this as the reason for its small error after the switch in S3. It pays for this with data
 (500 simulated trajectories), computation, and a guarantee that only holds where the
 network is accurate. The two failed designs also show that a network which fits the
 training data can still destabilise the loop when its inputs depend on its own
@@ -496,7 +500,7 @@ Prior knowledge & $M_0,C_0,g_0$, friction shape & $M_0,C_0,g_0$\\
 Data & none & 500 runs of 10~s\\
 Accuracy, S1 & 0.10$^\circ$ & 0.025$^\circ$\\
 Error, 0.5$\to$4~kg & $+30\%$ & $\times2$\\
-Payload switch & seconds & $\sim$50~ms\\
+Peak error, S3 & 2.1$^\circ$ & 0.13$^\circ$\\
 Guarantee & $e\to0$, any $m_p$ & bounded, near training data\\
 Cost per step & 117~$\mu$s & 746~$\mu$s\\
 \bottomrule
@@ -537,11 +541,13 @@ real-time cost.
 On a simulated elbow arm with an unknown payload and joint friction, a computed-torque
 controller with a history-based residual network tracked about four times more
 accurately than Slotine--Li adaptive control with Coulomb compensation inside the
-training range, and recovered from a sudden payload change within tens of
-milliseconds instead of seconds. Outside the training range its error doubled, while
-the adaptive law barely changed and kept its convergence guarantee. The analysis
-predicts the measured behaviour of both: exact bounds for the computed-torque family
-and the 2.35$^\circ$ plateau of adaptive control without Coulomb terms.
+training range, and its peak error after a sudden payload change was 0.13$^\circ$
+against 2.1$^\circ$. Outside the training range its error doubled, while
+the error of the adaptive law grew by about 30\% and its convergence guarantee does not
+depend on the payload. The measured errors agree with the analysis: no computed-torque
+run exceeded its bound and the slowly varying cases reach 0.99 of it, and the
+2.35$^\circ$ plateau of adaptive control without Coulomb terms lies within its
+ultimate bound.
 
 \section*{Links}
 Code and data: \repo.\\
@@ -579,13 +585,21 @@ All members & Introduction, Discussion, Conclusion; review of the full report.\\
 %======================================================================
 \section*{Declaration of Generative AI Use}
 %======================================================================
-We used Claude (Anthropic) throughout the project. It helped us brainstorm and narrow
-the topic and search for related work; refactor and debug the Python code for the
-simulator, experiments and figures; and draft the outline of the report.
-The group chose the topic, made the design decisions (scenarios, metrics, controller
-gains, network inputs), ran all experiments, do the derivations and results. All numbers in this report come from our
-own simulation runs, which can be reproduced from the repository. No other generative
-AI tools were used.
+We used Claude (Anthropic) throughout the project. It helped us brainstorm 
+and narrow the topic and search for related work. It also wrote, refactored 
+and debugged the Python code for the model, simulator, controllers, 
+network and experiments. Every member reviewed the code for their own part, 
+ran it, and checked that they understood what it does and why before using 
+its results. Claude also drafted and edited the text of this report from our 
+results. Each section was then reviewed and revised by the member responsible 
+for it, as listed in the contribution statement. The derivations of the 
+dynamic model and the stability analysis were worked out by hand by the group; 
+the handwritten versions are in the repository. The group chose the topic and 
+made the design decisions (scenarios, metrics, controller gains and network inputs). 
+We also ran all experiments, checked every result, and diagnosed the two failed 
+network designs. All numbers in this report come from our own simulation runs, 
+which can be reproduced from the repository. No other generative AI tools were used.
+No other generative AI tools were used.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
