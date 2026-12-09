@@ -1,19 +1,20 @@
 # Payload-Adaptive vs Learning
 
-**EL4033 Robotics (2026-2027/I), Institut Teknologi Bandung, Group <N>**
+**EL4033 Robotics (2026-2027/I), Institut Teknologi Bandung**
 
 Trajectory tracking of a 3-DOF elbow manipulator (PUMA 560 parameters) carrying an
 **unknown payload**, comparing a classical approach (computed-torque and Slotine–Li
 adaptive control) with a deep-learning approach (computed torque + learned residual
 dynamics).
 
-> Status: work in progress. Sections marked TODO will be completed as the project develops.
+- Report (IEEE format): [`report/main.pdf`](report/main.pdf)
+- Video: *link to be added*
 
 ## Problem summary
 - Robot: elbow RRR (base yaw, shoulder, elbow), inertial parameters from PUMA 560
   [Armstrong et al. 1986; Corke & Armstrong-Hélouvry 1995].
-- Unknown: payload mass `m_p` at the end-effector (train 0–2.5 kg, extrapolation 2.5–4 kg)
-  and viscous friction; Coulomb friction is left unmodelled.
+- Unknown to the controllers: payload mass `m_p` at the end-effector (networks trained
+  on 0–2.5 kg, tested up to 4 kg) and the viscous and Coulomb friction coefficients.
 - Methods:
   1. Computed-torque control (CTC) with nominal model (baseline)
   2. Slotine–Li adaptive control, estimating `θ = [m_p, B1, B2, B3]`, and a variant that
@@ -41,7 +42,8 @@ payload-adaptive-Vs-learning/
 │   ├── logs/          # logs written by scripts/run_all.py
 │   └── models/        # trained networks (*.pt git-ignored) and summary.csv
 ├── notebooks/         # exploration only
-└── docs/              # derivations, notes
+├── docs/              # model derivation, stability analysis (docs/analysis/)
+└── report/            # IEEE report (LaTeX source and PDF)
 ```
 
 ## Project steps and where they live
@@ -106,12 +108,42 @@ time per control step, payload estimate (adaptive), peak error and error growth 
 and, from the ablations, the amount of training data needed.
 
 ## Results
-TODO
+Mean RMS tracking error over 10 seeds, in degrees (S1–S4: last 10 s; S5: whole run).
+Full tables with standard deviations: [`results/experiments/tables.md`](results/experiments/tables.md).
+
+| Method | S1 1.5 kg | S2 4.0 kg | S3 pick up | S4 high noise | S5 pick-and-place | µs/step |
+|---|---|---|---|---|---|---|
+| Nominal CTC | 8.52 | 11.7 | 9.56 | 9.06 | 8.23 | 60 |
+| Adaptive | 2.35 | 2.35 | 2.36 | 2.35 | 1.97 | 109 |
+| Adaptive + Coulomb | 0.105 | 0.126 | 0.436 | 0.151 | 0.669 | 117 |
+| CTC + NN-a | 0.740 | 6.05 | 2.82 | 1.78 | 1.86 | 520 |
+| CTC + NN-h | **0.024** | **0.052** | **0.029** | **0.121** | **0.094** | 746 |
+| Oracle CTC | 0.0049 | 0.0039 | 0.0044 | 0.103 | 0.0043 | 65 |
+
+Main findings:
+- CTC + NN-h (50 ms residual history) tracks about four times better than Adaptive + Coulomb
+  inside the training range and handles a sudden payload change within its history window
+  (peak error 0.13° against 2.1°).
+- Outside the training range (4 kg) the error of NN-h doubles; Adaptive + Coulomb changes by
+  about 30% from 0.5 to 4 kg.
+- Without Coulomb terms the adaptive law stalls at 2.35° for any payload, the level predicted
+  by the ultimate bound in the stability analysis.
+- Without history (NN-a) the network cannot infer the payload and only learns the average
+  correction; history length and training-set size are compared in `results/figures/ablation.png`.
+
+![Payload range](results/figures/exp_s1_s2_payload.png)
+![Payload switch](results/figures/exp_s3_switch.png)
 
 ## Team
 | Name | NIM | Main responsibility |
 |------|-----|---------------------|
-| TODO | TODO | TODO |
+| Adria Luna | 13123023 | Dynamics model and simulator (Step 1) |
+| Achmad Fadhil | 13223045 | Stability analysis and numerical check (Step 4), video |
+| Muhammad Fauzan Syarif | 13223066 | Residual network: data, training, ablations (Step 3) |
+| Fahrian Maulana Fazry Nuriady | 13223073 | Experiments, figures, repository integration (Step 5) |
+| Muhammad Azka Naufan | 13223093 | CTC and Slotine–Li controllers (Step 2) |
+
+The contribution statement in the report gives the sections and files each member produced.
 
 ## References
 1. M. W. Spong, S. Hutchinson, M. Vidyasagar, *Robot Modeling and Control*, 2nd ed.
@@ -119,5 +151,11 @@ TODO
 3. P. I. Corke, B. Armstrong-Hélouvry, "A meta-study of PUMA 560 dynamics," *Robotica*, 1995.
 4. J.-J. E. Slotine, W. Li, "On the adaptive control of robot manipulators," IJRR, 1987.
 
+The full reference list is in the report.
+
 ## Use of generative AI
-TODO (tools, purpose, and parts of the work; required by the course).
+We used Claude (Anthropic) to brainstorm the topic and search related work;
+refactor and debug the Python code; to draft the LaTeX derivations and the stability analysis;
+and to draft the report. The group chose the topic, made the design
+decisions, ran all experiments, checked the derivations and results, and diagnosed the two
+failed network designs. The full declaration is in the report.
