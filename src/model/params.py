@@ -3,7 +3,7 @@
 Masses, CoM offsets, inertias, rotor inertia, gear ratios and friction come from
 Corke's DH.Puma560 model (Robotics Toolbox), which is based on the measurements of
 Armstrong, Khatib & Burdick (ICRA 1986). How they map onto our simplified geometry
-is worked out in docs/model_derivation.pdf, section 3.
+is worked out in handwritten/Penurunan_Model_Dinamika.pdf.
 """
 from dataclasses import dataclass, field, replace
 

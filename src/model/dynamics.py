@@ -2,8 +2,9 @@
 
     M(q) ddq + C(q, dq) dq + g(q) + tau_f(dq) = tau
 
-The expressions are the closed forms derived in docs/model_derivation.pdf
-(M: sec. 6, g: sec. 7, C from Christoffel symbols: sec. 8, regressor: sec. 12).
+The expressions are the closed forms derived in handwritten/Penurunan_Model_Dinamika.pdf
+(M from the kinetic energy, g from the potential energy, C from the Christoffel
+symbols, and the payload regressor).
 """
 import numpy as np
 

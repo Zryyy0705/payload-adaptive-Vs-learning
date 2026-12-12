@@ -1,4 +1,4 @@
-"""Step 4: numerical check of the stability results in docs/analysis.
+"""Step 4: numerical check of the stability results in handwritten/Stability_Analysis.pdf.
 
     python scripts/check_stability.py              # 3 seeds per case
     python scripts/check_stability.py --seeds 1    # quick look

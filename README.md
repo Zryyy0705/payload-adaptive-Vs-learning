@@ -7,7 +7,7 @@ Trajectory tracking of a 3-DOF elbow manipulator (PUMA 560 parameters) carrying 
 adaptive control) with a deep-learning approach (computed torque + learned residual
 dynamics).
 
-- Video: *link to be added*
+- Video: https://youtu.be/rvKxDV1sbXw
 
 ## Problem summary
 - Robot: elbow RRR (base yaw, shoulder, elbow), inertial parameters from PUMA 560
@@ -21,7 +21,7 @@ dynamics).
   3. CTC + residual MLP learning `Δτ = τ − τ_nominal`, without history (NN-a) and with
      a 50 ms history of past residual torques (NN-h)
   4. CTC with the true model (oracle, best achievable case)
-- Full model derivation: [`docs/model_derivation.pdf`](docs/model_derivation.pdf)
+- Model derivation (handwritten): [`handwritten/Penurunan_Model_Dinamika.pdf`](handwritten/Penurunan_Model_Dinamika.pdf)
 
 ## Repository structure
 ```
@@ -41,8 +41,7 @@ payload-adaptive-Vs-learning/
 │   ├── logs/          # logs written by scripts/run_all.py
 │   └── models/        # trained networks (*.pt git-ignored) and summary.csv
 ├── notebooks/         # exploration only
-├── docs/              # model derivation, stability analysis (docs/analysis/)
-├── video/             # narration script and Manim animations for the video
+├── handwritten/       # derivations of the model and the stability analysis
 ```
 
 ## Project steps and where they live
@@ -54,11 +53,11 @@ model from Step 1. Each step ends with a commit and a git tag (`step1`, `step2`,
 | 1 | Dynamics model, simulator, model verification | `src/model/`, `src/sim/`, `tests/test_model.py`, `scripts/check_model.py` |
 | 2 | Trajectories, computed-torque and Slotine–Li adaptive control | `src/sim/trajectories.py`, `src/controllers/`, `tests/test_controllers.py`, `scripts/demo_step2.py` |
 | 3 | Residual-dynamics network (data, training, controller) | `src/learning/`, `src/controllers/residual.py`, `tests/test_learning.py`, `scripts/generate_data.py`, `scripts/train_residual.py`, `scripts/demo_step3.py` |
-| 4 | Stability analysis (Lyapunov, ultimate bounds) and its numerical check | `docs/analysis/stability_analysis.tex` (+ PDF), `scripts/check_stability.py` |
+| 4 | Stability analysis (Lyapunov, ultimate bounds) and its numerical check | `handwritten/Stability_Analysis.pdf`, `scripts/check_stability.py` |
 | 5 | Experiments S1–S5, figures and tables | `experiments/scenarios.py`, `scripts/run_experiments.py`, `scripts/make_figures.py` |
 
 ## Environment setup
-Tested with Python 3.10–3.13 on Windows/Linux/macOS. No ROS required.
+Tested with Python 3.10–3.12 on Windows/Linux/macOS (the pinned PyTorch and NumPy have no 3.13 wheels). No ROS required.
 
 ```bash
 git clone https://github.com/Zryyy0705/payload-adaptive-Vs-learning.git
@@ -70,6 +69,22 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+## Configuration
+All settings are in the code; there is no separate config file.
+
+| What | Where |
+|---|---|
+| Robot, motor and friction parameters, torque and joint limits, payload | `src/model/params.py` (`RobotParams`; `kappa_c` scales Coulomb friction, `eps` is the width of the tanh) |
+| CTC gains `Kp = 100`, `Kv = 20` | `src/controllers/ctc.py` (`KP_DEFAULT`, `KV_DEFAULT`) |
+| Slotine–Li gains `Λ`, `K_D`, `Γ` and the parameter box | `src/controllers/adaptive.py` (`LAMBDA_DEFAULT`, `KD_DEFAULT`, `GAMMA_DEFAULT`, `GAMMA_COULOMB`, `THETA_MIN`, `THETA_MAX`) |
+| Scenarios S1–S5, noise levels, time step, run length, history length of NN-h | `experiments/scenarios.py` (`SCENARIOS`, `NOISE_LOW`, `NOISE_HIGH`, `DT`, `T_FINAL`, `HISTORY_MS`) |
+
+Command-line options:
+- `generate_data.py --n-traj N --workers W`
+- `train_residual.py --ablation {history,data} --seeds 0 1 2 --epochs 100`
+- `run_experiments.py --seeds 10 --workers W`
+- `check_stability.py --seeds 3 --workers W`
 
 ## How to run
 - All checks (model, controllers, learning; about 30 s): `python -m pytest -q tests`
@@ -88,13 +103,7 @@ Figures are written to `results/figures/`.
   CPU; needs the trained networks): `python scripts/run_experiments.py`
 - Report figures and Markdown tables: `python scripts/make_figures.py`
 - Numerical check of the Step 4 stability results (about 3 min): `python scripts/check_stability.py`;
-  the derivations are in `docs/analysis/stability_analysis.pdf`
-- 3D animations for the video (three controllers side by side, about 3 min each, written to
-  `results/videos/`): `python scripts/animate.py --scenario s3` (also `s1`, `s5`)
-- Video material in `video/`: the narration script `video/naskah_video.pdf`, and Manim
-  animations of the equations and results (`pip install manim`, needs LaTeX):
-  `python video/prep_data.py`, then `python video/build_animatic.py`
-  (joins them with the 3D clip into `results/videos/animatic.mp4`)
+  the derivations are in `handwritten/Stability_Analysis.pdf`
 - Tests, experiments and figures in one go, with a log in `results/logs/`:
   `python scripts/run_all.py`
 
@@ -143,9 +152,9 @@ Main findings:
 | Name | NIM | Main responsibility |
 |------|-----|---------------------|
 | Adria Luna | 13123023 | Dynamics model and simulator (Step 1) |
-| Achmad Fadhil | 13223045 | Stability analysis and numerical check (Step 4), video |
+| Achmad Fadhil | 13223045 | Stability analysis and numerical check (Step 4) |
 | Muhammad Fauzan Syarif | 13223066 | Residual network: data, training, ablations (Step 3) |
-| Fahrian Maulana Fazry Nuriady | 13223073 | Experiments, figures, repository integration (Step 5) |
+| Fahrian Maulana Fazry Nuriady | 13223073 | Project coordination, experiment design and evaluation, figures, repository integration (Step 5), video editing |
 | Muhammad Azka Naufan | 13223093 | CTC and Slotine–Li controllers (Step 2) |
 
 The contribution statement in the report gives the sections and files each member produced.

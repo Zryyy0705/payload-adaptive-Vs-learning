@@ -1,4 +1,4 @@
-"""Checks of the dynamic model (list V1-V8 in docs/model_derivation.pdf, sec. 14).
+"""Checks of the dynamic model derived in handwritten/Penurunan_Model_Dinamika.pdf.
 
 Most checks compare the closed-form model with something computed independently:
 Jacobians and potential energy from the DH frames, differentiated numerically.
